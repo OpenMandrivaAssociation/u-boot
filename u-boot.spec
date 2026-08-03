@@ -40,6 +40,7 @@ BuildRequires:	python-pylibfdt
 BuildRequires:	python%{pyver}dist(pyelftools)
 BuildRequires:	flex
 BuildRequires:	bison
+BuildRequires:	atomic-devel
 BuildRequires:	pkgconfig(openssl)
 BuildRequires:	pkgconfig(sdl2)
 BuildRequires:	pkgconfig(uuid)
