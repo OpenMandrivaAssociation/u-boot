@@ -1,0 +1,37 @@
+--- a/lib/rsa/rsa-sign.c
++++ b/lib/rsa/rsa-sign.c
+@@ -327,6 +327,13 @@
+ 
+ static int rsa_engine_init(const char *engine_id, ENGINE **pe)
+ {
++#if OPENSSL_VERSION_MAJOR >= 4
++	fprintf(stderr, "OpenSSL engines were removed (requested '%s')\n",
++		engine_id);
++	*pe = NULL;
++	return -1;
++#else
++
+ 	const char *key_pass;
+ 	ENGINE *e;
+ 	int ret;
+@@ -371,14 +378,20 @@
+ err_engine_init:
+ 	ENGINE_free(e);
+ 	return ret;
++#endif
+ }
+ 
+ static void rsa_engine_remove(ENGINE *e)
+ {
++#if OPENSSL_VERSION_MAJOR >= 4
++	(void)e;
++#else
++
+ 	if (e) {
+ 		ENGINE_finish(e);
+ 		ENGINE_free(e);
+ 	}
++#endif
+ }
+ 
+ static int rsa_sign_with_key(EVP_PKEY *pkey, struct padding_algo *padding_algo,
