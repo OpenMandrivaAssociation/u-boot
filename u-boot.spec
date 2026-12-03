@@ -37,7 +37,7 @@ BuildRequires:	dtc
 BuildRequires:	make
 BuildRequires:	pkgconfig(python)
 BuildRequires:	python%{pyver}dist(setuptools)
-BuildRequires:	python%{pyver}dist(libfdt)
+BuildRequires:	python%{pyver}dist(pylibfdt)
 BuildRequires:	python%{pyver}dist(pyelftools)
 BuildRequires:	flex
 BuildRequires:	bison
