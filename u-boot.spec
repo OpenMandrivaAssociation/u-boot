@@ -104,9 +104,11 @@ convert -size 160x160x8 -type palette %{_iconsdir}/openmandriva.svg -intent unde
 %build
 mkdir builds
 
-# u-boot makes assumptions about section naming etc. that are specific to ld.bfd
-%make_build HOSTCC="%{__cc} %{optflags}" CROSS_COMPILE="" LDFLAGS="-fuse-ld=bfd" KBUILD_LDFLAGS="-fuse-ld=bfd" HOSTLDFLAGS="-fuse-ld=bfd" tools-only_defconfig O=builds/
-%make_build HOSTCC="%{__cc} %{optflags}" CROSS_COMPILE="" LDFLAGS="-fuse-ld=bfd" KBUILD_LDFLAGS="-fuse-ld=bfd" HOSTLDFLAGS="-fuse-ld=bfd" tools-all O=builds/
+# The image link runs $(LD) directly. On the native architecture that name is
+# lld, which rejects -fuse-ld, so select ld.bfd by name. Host tools are linked
+# by the compiler driver, which does understand -fuse-ld.
+%make_build HOSTCC="%{__cc} %{optflags}" CROSS_COMPILE="" LD=ld.bfd HOSTLDFLAGS="-fuse-ld=bfd" tools-only_defconfig O=builds/
+%make_build HOSTCC="%{__cc} %{optflags}" CROSS_COMPILE="" LD=ld.bfd HOSTLDFLAGS="-fuse-ld=bfd" tools-all O=builds/
 
 for board in %{riscv64_boards} %{aarch64_boards}; do
 	rv64=(%{riscv64_boards})
@@ -144,17 +146,17 @@ for board in %{riscv64_boards} %{aarch64_boards}; do
 	fi
 	# End ATF
 
-	%make_build BINMAN_ALLOW_MISSING=1 LDFLAGS=-fuse-ld=bfd KBUILD_LDFLAGS=-fuse-ld=bfd HOSTLDFLAGS=-fuse-ld=bfd ${board}_defconfig O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin
+	%make_build BINMAN_ALLOW_MISSING=1 LD=${CROSS_COMPILE}ld.bfd HOSTLDFLAGS=-fuse-ld=bfd ${board}_defconfig O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin
 	# (tpg) add our distribution mark and some safe default configs
 	sed -i -e '/^CONFIG_IDENT_STRING=".*"/ s/"$/  %{distribution}"/' builds/$board/.config
 	sed -i -e 's/.*CONFIG_SERIAL_PRESENT.*$/CONFIG_SERIAL_PRESENT=y/g' builds/$board/.config
 	sed -i -e 's/.*CONFIG_GZIP.*$/CONFIG_GZIP=y/g' builds/$board/.config
 	sed -i -e 's/.*CONFIG_CMD_UNZIP.*$/CONFIG_CMD_UNZIP=y/g' builds/$board/.config
 
-	%make_build BINMAN_ALLOW_MISSING=1 LDFLAGS=-fuse-ld=bfd KBUILD_LDFLAGS=-fuse-ld=bfd HOSTLDFLAGS=-fuse-ld=bfd O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin
-	%make_build BINMAN_ALLOW_MISSING=1 LDFLAGS=-fuse-ld=bfd KBUILD_LDFLAGS=-fuse-ld=bfd HOSTLDFLAGS=-fuse-ld=bfd u-boot.elf O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin
+	%make_build BINMAN_ALLOW_MISSING=1 LD=${CROSS_COMPILE}ld.bfd HOSTLDFLAGS=-fuse-ld=bfd O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin
+	%make_build BINMAN_ALLOW_MISSING=1 LD=${CROSS_COMPILE}ld.bfd HOSTLDFLAGS=-fuse-ld=bfd u-boot.elf O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin
 	if [ -n "$EXTRA_TARGETS" ]; then
-		%make_build BINMAN_ALLOW_MISSING=1 LDFLAGS=-fuse-ld=bfd KBUILD_LDFLAGS=-fuse-ld=bfd HOSTLDFLAGS=-fuse-ld=bfd O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin $EXTRA_TARGETS
+		%make_build BINMAN_ALLOW_MISSING=1 LD=${CROSS_COMPILE}ld.bfd HOSTLDFLAGS=-fuse-ld=bfd O=builds/${board} OPENSBI=%{_datadir}/opensbi/generic/firmware/fw_dynamic.bin $EXTRA_TARGETS
 	fi
 done
 
