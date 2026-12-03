@@ -10,6 +10,8 @@ URL:		https://www.denx.de/wiki/U-Boot
 Source0:	https://ftp.denx.de/pub/u-boot/u-boot-%{version}%{?candidate:-%{candidate}}.tar.bz2
 Source1:	u-boot-board.template
 Patch0:		u-boot-2026.07-openssl4.patch
+# libfdt.i_shipped calls PyString_FromString and PyInt_AsLong.
+Patch8:		u-boot-2026.07-pylibfdt-py3.patch
 
 # (tpg) add more paths to check for dtb files
 Patch1:		https://src.fedoraproject.org/rpms/uboot-tools/raw/master/f/u-boot-2021.04-rc4-add-more-directories-to-efi_dtb_prefixes.patch
